@@ -5,6 +5,7 @@ declare(strict_types = 1);
 namespace SimplePhpModelSystem\Tests\Models;
 
 use examples\User;
+use InvalidArgumentException;
 use SimplePhpModelSystem\Tests\DatabaseAbstractTestCase;
 
 class UserTest extends DatabaseAbstractTestCase
@@ -447,6 +448,48 @@ class UserTest extends DatabaseAbstractTestCase
         );
         $this->assertTrue($user1->refresh(), 'Should exist in DB');
         $this->assertTrue($user2->refresh(), 'Should exist in DB');
+    }
+
+    public function testInsertBatchWithDifferentColumnOrder(): void
+    {
+        $this->cleanupUsers();
+        $user1 = User::create('first', 'Alice', 'Smith', null);
+        $user2 = new User();
+        $user2->setData(
+            [
+                'user_uuid' => 'second',
+                'last_name' => 'Jones',
+                'first_name' => 'Bob',
+                'date_of_birth' => null,
+            ]
+        );
+
+        $this->assertTrue(User::saveBatch([$user1, $user2]));
+        $this->assertSame(2, User::count());
+
+        $savedUser = User::findByUuid('second');
+        $this->assertNotNull($savedUser);
+        $this->assertSame('Bob', $savedUser->getValue('first_name'));
+        $this->assertSame('Jones', $savedUser->getValue('last_name'));
+        $this->assertNull($savedUser->getValue('date_of_birth'));
+    }
+
+    public function testInsertBatchWithDifferentColumns(): void
+    {
+        $this->cleanupUsers();
+        $user1 = User::create('first', 'Alice', 'Smith', null);
+        $user2 = new User();
+        $user2->setData(
+            [
+                'user_uuid' => 'second',
+                'first_name' => 'Bob',
+                'last_name' => 'Jones',
+                'other_column' => null,
+            ]
+        );
+
+        $this->expectException(InvalidArgumentException::class);
+        User::saveBatch([$user1, $user2]);
     }
 
 }
