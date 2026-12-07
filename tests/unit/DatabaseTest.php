@@ -20,7 +20,7 @@ class DatabaseTest extends DatabaseAbstractTestCase
         $main = Database::getInstance();
 
         $second = new Database(null, Database::SECOND_CONNECTION);
-        $third = new Database(null, Database::THIRD_CONNECTION);
+        $third  = new Database(null, Database::THIRD_CONNECTION);
 
         $this->assertSame($main, Database::getInstance(Database::MAIN_CONNECTION));
         $this->assertSame($second, Database::getInstance(Database::SECOND_CONNECTION));
