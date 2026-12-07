@@ -5,3 +5,5 @@
 /.phpunit.result.cache
 config.php
 /.phpunit.cache
+cs-data
+phpstan-checkstyle.xml
