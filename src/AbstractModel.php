@@ -6,6 +6,7 @@ namespace SimplePhpModelSystem;
 
 use Exception;
 use Generator;
+use InvalidArgumentException;
 use LogicException;
 use PDO;
 
@@ -159,7 +160,16 @@ abstract class AbstractModel
             if ($key !== $last) {
                 $query .= ',';
             }
-            array_push($values, ...$instance->getValues());
+            $data = $instance->toArray();
+            if (count($data) !== count($keyNames)) {
+                throw new InvalidArgumentException('All models in a batch must have the same columns.');
+            }
+            foreach ($keyNames as $column) {
+                if (! array_key_exists($column, $data)) {
+                    throw new InvalidArgumentException('All models in a batch must have the same columns.');
+                }
+                $values[] = $data[$column];
+            }
         }
 
         $statement = Database::getInstance()->query($query, $values);
