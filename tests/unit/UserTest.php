@@ -337,6 +337,30 @@ class UserTest extends DatabaseAbstractTestCase
         $this->assertSame(0, User::count());
     }
 
+    public function testBuildWhereClauseWithEmptyArray(): void
+    {
+        $this->assertSame(['1 = 0', []], User::buildWhereClause(['first_name' => []]));
+        $this->assertSame(
+            ['1 = 0', []],
+            User::buildWhereClause(['last_name' => 'Smith', 'first_name' => [], 'user_uuid' => 'first'])
+        );
+    }
+
+    public function testEmptyWhereInDoesNotMatchOrDeleteRows(): void
+    {
+        $this->cleanupUsers();
+        $user = User::create('first', 'Alice', 'Smith', null);
+        $this->assertTrue($user->save());
+
+        $where = ['last_name' => 'Smith', 'first_name' => []];
+        $this->assertNull(User::findWhere($where));
+        $this->assertSame([], User::collectWhere($where));
+        $this->assertSame([], iterator_to_array(User::collectCursorWhere($where)));
+        $this->assertTrue(User::deleteWhere($where));
+        $this->assertSame(1, User::count());
+        $this->assertNotNull(User::findByUuid('first'));
+    }
+
     public function testRefreshDeleted(): void
     {
         $this->cleanupUsers();
