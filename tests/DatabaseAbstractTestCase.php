@@ -24,9 +24,9 @@ abstract class DatabaseAbstractTestCase extends AbstractTestCase
      *
      * @param  string $queryToCheck
      * @param  array<int|string,mixed>|null $execToCheck
-     * @return bool
+     * @throws \PHPUnit\Framework\AssertionFailedError
      */
-    protected function assertWasQuery(string $queryToCheck, ?array $execToCheck = null): bool
+    protected function assertWasQuery(string $queryToCheck, ?array $execToCheck = null): void
     {
         $queries      = TestDatabase::getQueries();
         $queriesFound = [];
@@ -36,19 +36,19 @@ abstract class DatabaseAbstractTestCase extends AbstractTestCase
                 if ($execToCheck !== null) {
                     $this->assertSame($execToCheck, $query[1]);
                 }
-                return true;
+                return;
             }
             $queriesFound[] = $query[0];
         }
 
-        $this->assertFalse(
-            true,
+        $this->fail(
             sprintf(
-                'Query "%s" not found, in a total of ' . count($queries) . ' queries: ' . implode(', ', $queriesFound),
-                $queryToCheck
+                'Query "%s" not found, in a total of %d queries: %s',
+                $queryToCheck,
+                count($queries),
+                implode(', ', $queriesFound)
             )
         );
-        return false;
     }
 
     protected function loadDatabase(): void
@@ -63,17 +63,18 @@ abstract class DatabaseAbstractTestCase extends AbstractTestCase
             printf('Please copy the default config file to %s' . PHP_EOL, $configFile);
             exit(1);
         }
+        /** @var array{currentDatabaseEnv: string, database: array<string, array{adapter: string, name: string, host: string, user: string, pass: string, port: int, charset: string}>} $config */
         $config             = require $configFile;
         $this->dbConnection = new TestDatabase($config);
         $this->dbConnection->connect();
         $tables = $this->dbConnection->query('SHOW TABLES;');
         if ($tables === null) {
-            'Unable to list tables' . PHP_EOL;
+            echo 'Unable to list tables' . PHP_EOL;
             exit(1);
         }
         $tablesList = $tables->fetchAll(PDO::FETCH_COLUMN);
         if ($tablesList === false) {
-            'Unable to fetch table list value' . PHP_EOL;
+            echo 'Unable to fetch table list value' . PHP_EOL;
             exit(1);
         }
         if (in_array('users', $tablesList)) {
