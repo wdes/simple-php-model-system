@@ -35,7 +35,7 @@ class Database
      *  user: string,
      *  pass: string,
      *  port: int,
-     *  charset: int
+     *  charset: string
      * }
      */
     private $dbConfig = null;
@@ -66,14 +66,14 @@ class Database
      *      user: string,
      *      pass: string,
      *      port: int,
-     *      charset: int
+     *      charset: string
      *  }>
      * }|null $config
      * @phpstan-param Database::*_CONNECTION $connection
      */
     public function __construct(?array $config, int $connection = self::MAIN_CONNECTION)
     {
-        /** @var array{currentDatabaseEnv?: string, database?: array<string, array{adapter: string, name: string, host: string, user: string, pass: string, port: int, charset: int}>}|null $config */
+        /** @var array{currentDatabaseEnv?: string, database?: array<string, array{adapter: string, name: string, host: string, user: string, pass: string, port: int, charset: string}>}|null $config */
         if ((! isset($config['database']) || ! isset($config['currentDatabaseEnv'])) && $config !== null) {
             throw new Exception('Invalid config to create the Database');
         }
