@@ -4,7 +4,7 @@
     colors="true"
     backupGlobals="false"
     bootstrap="vendor/autoload.php"
-    cacheDirectory=".phpunit.result.cache">
+    cacheDirectory=".phpunit.cache">
     <coverage>
         <report>
         <clover outputFile="build/logs/clover.xml"/>
