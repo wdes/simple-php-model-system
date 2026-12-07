@@ -10,11 +10,13 @@ use SimplePhpModelSystem\Database;
 class TestDatabase extends Database
 {
     /**
+     * @phpstan-var array<int, array{0: string, 1: array<int|string,mixed>}>
      * @var array[]
      */
     private static $queries = [];
 
     /**
+     * @phpstan-return array<int, array{0: string, 1: array<int|string,mixed>}>
      * @return array[]
      */
     public static function getQueries(): array
@@ -22,6 +24,9 @@ class TestDatabase extends Database
         return self::$queries;
     }
 
+    /**
+     * @param array<int|string,mixed> $params
+     */
     public static function setQuery(string $query, array $params): void
     {
         self::$queries[] = [
