@@ -50,7 +50,7 @@ class Database
 
     public const MAIN_CONNECTION   = 0x1;
     public const SECOND_CONNECTION = 0x2;
-    public const THIRD_CONNECTION  = 0x2;
+    public const THIRD_CONNECTION  = 0x3;
 
     /**
      * Build a Database object
