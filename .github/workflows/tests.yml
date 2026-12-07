@@ -1,9 +1,12 @@
 name: Run phpunit tests
 
 permissions:
-  contents: read
+    contents: read
 
-on: [push]
+on:
+    workflow_dispatch:
+    pull_request:
+    push:
 
 jobs:
     test-php:
@@ -11,26 +14,32 @@ jobs:
         runs-on: ${{ matrix.os }}
         continue-on-error: ${{ matrix.experimental }}
         services:
-          mysql:
-            image: mysql:5.7
-            env:
-              MYSQL_DATABASE: testdb
-              MYSQL_USER: testuser
-              MYSQL_PASSWORD: testpass
-              MYSQL_RANDOM_ROOT_PASSWORD: yes
-            ports:
-              - "3306:3306"
-            options: --name mysql-server --health-cmd="mysqladmin ping" --health-interval=10s --health-timeout=5s --health-retries=3
+            mysql:
+                image: mysql:5.7
+                env:
+                    MYSQL_DATABASE: testdb
+                    MYSQL_USER: testuser
+                    MYSQL_PASSWORD: testpass
+                    MYSQL_RANDOM_ROOT_PASSWORD: yes
+                ports:
+                    - "3306:3306"
+                options: --name mysql-server --health-cmd="mysqladmin ping" --health-interval=10s --health-timeout=5s --health-retries=3
         strategy:
             fail-fast: false
             matrix:
-                php-version: ["8.2", "8.3"]
+                php-version: ["8.2", "8.3", "8.4", "8.5", "8.6"]
                 os: [ubuntu-latest]
                 experimental: [false]
+                composer-options: [""]
                 include:
-                - { php-version: 'nightly', os: ubuntu-latest, experimental: true }
+                    - {
+                          php-version: "nightly",
+                          composer-options: "--ignore-platform-req=php",
+                          experimental: true,
+                          os: ubuntu-latest,
+                      }
         steps:
-            - uses: actions/checkout@v4
+            - uses: actions/checkout@v7
               with:
                   # Fetch 10 commits or Scrutinizer will throw ("Failed to retrieve commit parents. If you use a shallow git checkout, please checkout at least a depth of one."), see: RepositoryIntrospector at scrutinizer-ci/ocular GitHub repository
                   # 10 commits is an arbitrary value that is more than 1 commit
@@ -42,26 +51,29 @@ jobs:
                   coverage: pcov
                   extensions: mbstring
             - name: Cache module
-              uses: actions/cache@v4
+              uses: actions/cache@v6
               with:
                   path: ~/.composer/cache/
                   key: composer-cache
             - name: Install dependencies
-              run: composer install --no-interaction
+              run: composer install --no-interaction ${{ matrix.composer-options }}
             - name: Copy config
               run: cp tests/config.dist.php tests/config.php
             - name: Run php tests
-              run: composer run phpunit -- --coverage-clover build/logs/clover.xml
+              run: composer run phpunit
               env:
-                TEST_MYSQL_HOST: "127.0.0.1"
-                TEST_MYSQL_DB: testdb
-                TEST_MYSQL_USER: testuser
-                TEST_MYSQL_PASS: testpass
-                TEST_MYSQL_PORT: ${{ job.services.mysql.ports['3306'] }}
+                  TEST_MYSQL_HOST: "127.0.0.1"
+                  TEST_MYSQL_DB: testdb
+                  TEST_MYSQL_USER: testuser
+                  TEST_MYSQL_PASS: testpass
+                  TEST_MYSQL_PORT: ${{ job.services.mysql.ports['3306'] }}
             - name: Send coverage
-              uses: codecov/codecov-action@v4
+              uses: codecov/codecov-action@v7
               with:
-                  file: "./build/logs/clover.xml"
+                  files: ./build/logs/clover.xml
+                  flags: php
+                  fail_ci_if_error: true # optional (default = false)
+                  name: phpunit-${{ matrix.php-version }}-${{ matrix.os }}
                   token: ${{ secrets.CODECOV_TOKEN }}
             - name: Upload Scrutinizer coverage
               uses: sudo-bot/action-scrutinizer@latest
