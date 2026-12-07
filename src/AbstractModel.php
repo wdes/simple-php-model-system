@@ -116,6 +116,9 @@ abstract class AbstractModel
         return $statement->rowCount() === 1;
     }
 
+    /**
+     * @phpstan-impure
+     */
     public static function count(): ?int
     {
         $instance = new static();
@@ -174,6 +177,7 @@ abstract class AbstractModel
      * fetchAll
      * @param array<string,string> $order 1 = column, 2 = DESC/ASC
      * @return static[]
+     * @phpstan-impure
      */
     public static function fetchAll(array $order = []): array
     {
@@ -204,6 +208,7 @@ abstract class AbstractModel
     /**
      * @param string|int $primaryKeyValue
      * @return static|null
+     * @phpstan-impure
      */
     public static function findById($primaryKeyValue): ?self
     {
@@ -375,6 +380,7 @@ abstract class AbstractModel
     /**
      * @param array<string,mixed> $whereClause
      * @return static|null
+     * @phpstan-impure
      */
     public static function findWhere(array $whereClause): ?self
     {
