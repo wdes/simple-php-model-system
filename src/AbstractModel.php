@@ -353,6 +353,9 @@ abstract class AbstractModel
             $multipleValuesMode = $valueToBind !== null && is_array($valueToBind);
 
             if ($multipleValuesMode) {
+                if ($valueToBind === []) {
+                    return ['1 = 0', []];
+                }
                 $operator = 'IN(' . join(',', array_fill(0, count($valueToBind), '?')) . ')';
             }
 
