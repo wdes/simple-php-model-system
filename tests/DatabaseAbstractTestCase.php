@@ -59,9 +59,15 @@ abstract class DatabaseAbstractTestCase extends AbstractTestCase
 
         $configFile = __DIR__ . DIRECTORY_SEPARATOR . 'config.php';
         if (! file_exists($configFile)) {
-            echo 'Missing config file' . PHP_EOL;
-            printf('Please copy the default config file to %s' . PHP_EOL, $configFile);
-            exit(1);
+            // Do not kill the whole run: static analysis builds (Scrutinizer)
+            // have no database, and a local developer should see a clear hint.
+            $this->markTestSkipped(
+                sprintf(
+                    'Missing config file, please copy %s/config.dist.php to %s',
+                    __DIR__,
+                    $configFile
+                )
+            );
         }
         /** @var array{currentDatabaseEnv: string, database: array<string, array{adapter: string, name: string, host: string, user: string, pass: string, port: int, charset: string}>} $config */
         $config             = require $configFile;
